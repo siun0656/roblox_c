@@ -411,7 +411,7 @@ svg.fig .dh{stroke:#ffd23f;stroke-width:2;stroke-dasharray:5 4;}
     <div class="rcard hidden" id="raidCard"></div>
     <div class="rcard hidden" id="shieldCard"></div>
     <div class="rcard" id="evCard"><h4>🎉 특별 이벤트<span id="evTime"></span></h4><div id="evTxt" class="mini">곧 이벤트가 시작돼요</div></div>
-    <div class="rcard" id="coopCard"><h4>🤝 공동 미션</h4><div id="coopTxt" class="mini"></div><div class="bar" style="margin-top:4px"><i id="coopBar" style="width:0"></i></div></div>
+    <div class="rcard" id="coopCard"><h4>🤝 우리 반 함께 목표</h4><div id="coopTxt" class="mini"></div><div class="bar" style="margin-top:4px"><i id="coopBar" style="width:0"></i></div></div>
     <div class="rcard opt" id="goalCard"><h4>🎯 다음 목표</h4><div id="goalList"></div></div>
   </div>
   <div class="hud" id="hudBottom">
@@ -3638,7 +3638,7 @@ const Game = {
   },
   onClass() {
     const s = this.cls.solved || 0; const nx = COOP.find(c => s < c.at) || COOP[COOP.length - 1];
-    $('#coopTxt').textContent = `우리 반 정답 ${s}개 · 다음 목표 ${nx.at}개: ${nx.n}`; $('#coopBar').style.width = Math.min(100, s / nx.at * 100) + '%';
+    $('#coopTxt').textContent = s >= nx.at ? `🎉 우리 반이 지금까지 ${s}문제를 맞혔어요! 모두 정말 잘하고 있어요.` : `우리 반이 함께 ${s}문제를 맞혔어요! ${nx.at}문제가 되면 '${nx.n}' 선물이 와요. (${nx.at - s}문제 남았어요)`; $('#coopBar').style.width = Math.min(100, s / nx.at * 100) + '%';
     const st = (this.cls.proj && this.cls.proj.stage) || 0; if (World.ready && World._pst !== st) { World._pst = st; World.setProject(st); }
   },
   checkRewards() {
@@ -3675,7 +3675,7 @@ const Game = {
     const nl = this.nextLadder(); if (nl) opts.push(`🎯 다음 보상까지 ${nl.left}문제 남았어요! (${nl.n})`);
     const l2 = (st.lv[2] || { c: 0 }).c; if (l2 < 4) opts.push(`🧠 응용 문제 ${4 - l2}개를 더 풀면 실력 단계가 올라가요!`);
     const wr = Object.keys(this.priv.wrong || {}).length; if (wr) opts.push(`🔁 연구 중에 틀렸던 문제가 다시 나와요. 맞히면 보너스 +50% 코인!`);
-    const units = (this.meta && this.meta.units) || []; const un = st.un || {}; const fresh = units.filter(u => !(un[dkey(u)] && un[dkey(u)].s)); if (fresh.length) { const u = unitById(fresh[0], this.customUnits); if (u) opts.push(`📚 아직 풀지 않은 ${SUBJ[u.sub] || ''} '${u.name}' 문제가 있어요!`); }
+    const units = (this.meta && this.meta.units) || []; const un = st.un || {}; const fresh = units.filter(u => !(un[dkey(u)] && un[dkey(u)].s)); if (fresh.length) { const u = unitById(fresh[0], this.customUnits); if (u) opts.push(`📚 '${u.name}' ${SUBJ[u.sub] || ''} 문제에 아직 도전하지 않았어요. 연구 센터에서 풀어 볼까요?`); }
     const si = this.slotInfo(); if (!si.free && si.nextCost) opts.push(`🏠 기지 슬롯 ${si.used}/${si.cap} · ${si.nextN}번째 자리를 열려면 루비 ${si.nextCost}개가 필요해요! (서로 다른 문제 5개 = 💎1)`);
     if (this.energy < 35) opts.push('⚡ 에너지가 낮아 기지 수익이 느려졌어요. 문제를 풀어 충전해요!');
     if (!opts.length) opts.push('🔬 연구 센터 작업대에서 문제를 풀면 코인·루비·에너지를 받아요!');
@@ -3920,7 +3920,7 @@ const Ev = {
     const e = this.cur(), now = Net.now(); const c = $('#evCard'); let txt, tm = '';
     if (e && now < e.end) { const T = EVT[e.type] || {}; tm = Math.ceil((e.end - now) / 1000) + '초'; txt = `${T.ic} ${T.n}! ${T.quiz ? (this.done(e.id) ? '✅ 참여 완료' : '👉 여기를 눌러 참여') : e.type === 'stealrace' ? ((Game.cls.evWin || {})[e.id] ? '🏆 우승자 결정!' : '빛기둥으로 달려가요') : T.d}`; }
     else if (e && this.themeAt(now)) { txt = `🌍 ${THEMES[this.themeAt(now)].n}! 한정 캐릭터 등장 중`; tm = Math.ceil((e.end + 180000 - now) / 1000) + '초'; }
-    else if (Game.meta && Game.meta.status === 'play') { const m = Game.meta; if (m.evAuto !== false && m.endsAt) { const D = m.endsAt - m.startedAt; const nx = [.33, .66].map(f => m.startedAt + D * f).find((t, k) => t > now && !((Game.cls.evAuto || {})[k])); txt = nx ? '다음 특별 이벤트를 기다리는 중…' : '오늘의 이벤트가 모두 끝났어요'; if (nx) tm = Math.ceil((nx - now) / 60000) + '분 후'; } else txt = '선생님이 이벤트를 열면 알려 줄게요'; }
+    else if (Game.meta && Game.meta.status === 'play') { const m = Game.meta; if (m.evAuto !== false && m.endsAt) { const D = m.endsAt - m.startedAt; const nx = [.33, .66].map(f => m.startedAt + D * f).find((t, k) => t > now && !((Game.cls.evAuto || {})[k])); txt = nx ? '다음 특별 이벤트를 기다리는 중…' : '오늘의 이벤트가 모두 끝났어요'; if (nx) tm = Math.ceil((nx - now) / 60000) + '분 후'; } else txt = '선생님이 이벤트를 열면 여기서 알려 줄게요. 조금만 기다려요 😊'; }
     else txt = '선생님이 게임을 시작하면 이벤트가 열려요';
     $('#evTxt').textContent = txt; $('#evTime').textContent = tm; c.classList.toggle('raidAlert', !!(e && now < e.end && (e.type === 'survival' || e.type === 'legend')));
     c.onclick = () => { if (e && now < e.end && EVT[e.type].quiz && !this.done(e.id)) this.join(); };
