@@ -540,6 +540,43 @@ const LocalNet = {
   connected(cb) { cb(true); return () => { }; }
 };
 
+// ==== roomlife.js ====
+// ===================== 수업방 수명 관리 (1시간 동안 움직임이 없으면 방 정리) =====================
+// 여러 선생님이 각자 기기에서 만든 방은 서로 다른 6자리 코드로 따로 저장돼요.
+// roomIdx/<코드> = 마지막 활동 시각. 누군가 화면을 만지거나 움직이면 몇 분마다 갱신돼요.
+// 앱을 연 기기들이 5분마다 목록을 살펴서, 1시간 넘게 활동이 없던 방을 통째로 지워요.
+const ROOM_IDLE_MS = 60 * 60 * 1000;
+const RoomLife = {
+  code: null, last: 0, _sweepAt: 0,
+  testing() { try { return typeof TestMode !== 'undefined' && !!TestMode.on; } catch (e) { return false; } },
+  enter(code) { this.code = code; this.last = 0; this.ping(true); },
+  leave() { this.code = null; },
+  ping(force) {
+    if (!this.code || RoomLife.testing()) return;
+    const now = Date.now(); if (!force && now - this.last < 3 * 60 * 1000) return; this.last = now;
+    Promise.resolve(Net.set('roomIdx/' + this.code, TS)).catch(e => console.warn('ping', e && e.message));
+  },
+  async sweep() {
+    if (RoomLife.testing()) return; const now = Net.now(); if (now - this._sweepAt < 60 * 1000) return; this._sweepAt = now;
+    let idx; try { idx = await Net.get('roomIdx'); } catch (e) { return; } if (!idx) return;
+    for (const [code, t] of Object.entries(idx)) {
+      if (typeof t !== 'number' || now - t <= ROOM_IDLE_MS) continue;
+      try { await Net.update('', { ['rooms/' + code]: null, ['roomIdx/' + code]: null }); console.info('🧹 오래 쉰 수업방 정리:', code); } catch (e) { console.warn('sweep', code, e && e.message); }
+    }
+  },
+  closed() {
+    if (this._closed) return; this._closed = true; this.leave();
+    try { BGM.stop(); } catch (e) { }
+    alertBox('1시간 동안 움직임이 없어서 이 수업방은 정리되었어요. 새로 입장하거나 새 수업방을 만들어 주세요.');
+    const ok = $('#abOk'); if (ok) ok.onclick = () => location.href = location.pathname;
+  },
+  init() {
+    const act = () => this.ping();
+    for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, act, { passive: true, capture: true });
+    this.sweep(); setInterval(() => { this.sweep(); }, 5 * 60 * 1000);
+  }
+};
+
 // ==== qbank_math.js ====
 // ===== 수학 5-1 문제 생성기 (매번 숫자가 바뀌고 정답은 계산으로 보장) =====
 const MR = {
@@ -3166,7 +3203,7 @@ const Game = {
   lvl: 1.4, energy: 60, pend: {}, recent: [], customUnits: {},
   // ---------- 시작 ----------
   async start(code, me) {
-    this.code = code; this.R = 'rooms/' + code + '/'; this.uid = Net.uid; this.me = me;
+    this.code = code; this.R = 'rooms/' + code + '/'; this.uid = Net.uid; this.me = me; RoomLife.enter(code);
     const [meta, priv, stats] = await Promise.all([Net.get(this.R + 'meta'), Net.get(this.R + 'priv/' + this.uid), Net.get(this.R + 'stats/' + this.uid)]);
     this.meta = meta; this.E = meta.econ || 1;
     this.priv = Object.assign({ coins: 300, earned: 0, up: { slots: 5, floors: 1 }, codex: {}, reg: {}, skins: { wood: 1 }, inv: {}, badges: {}, wrong: {}, quests: [], ms: {}, gold: {}, coop: {}, projR: {}, boss: {}, visited: {}, cheerAt: {}, cool: {}, deco: [], lvl: 1.4, energy: 60 }, priv || {});
@@ -3194,7 +3231,7 @@ const Game = {
   },
   listen() {
     const R = this.R;
-    Net.on(R + 'meta', v => { if (!v) return; const prev = this.meta && this.meta.status; this.meta = v; this.rebuildQB(); this.onStatus(prev); });
+    Net.on(R + 'meta', v => { if (!v) { if (this.meta) RoomLife.closed(); return; } const prev = this.meta && this.meta.status; this.meta = v; this.rebuildQB(); this.onStatus(prev); });
     Net.on(R + 'customQ', v => { this.cust = v || {}; this.rebuildQB(); });
     Net.on(R + 'disabled', v => { this.dis = v || {}; this.rebuildQB(); });
     Net.on(R + 'units', v => { this.customUnits = v || {}; });
@@ -4486,16 +4523,16 @@ const Teacher = {
     let code; for (let i = 0; i < 10; i++) { code = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); if (!(await Net.get('rooms/' + code + '/meta'))) break; }
     const meta = { name, teacher: Net.uid, g: s.g, s: s.s, subs: s.subs, units: s.units, offTopics: s.off, diff: s.diff, mode: s.mode, time: s.time, econ: s.econ, cap: s.cap, raid: s.raid, status: 'lobby', createdAt: TS, seed: Math.floor(Math.random() * 1e9), prices: s.adv.prices, reqQ: s.adv.reqQ, evMin: s.adv.evMin, evGoal: s.adv.evGoal, evAuto: s.adv.evAuto, houseK: s.adv.houseK };
     try {
-      await Net.set('rooms/' + code + '/meta', meta);
+      await Net.set('rooms/' + code + '/meta', meta); await Net.set('roomIdx/' + code, TS);
       const cu = {}; for (const u of Object.values(this.customUnits || {})) if (s.units.includes(u.id)) cu[u.id] = u; if (Object.keys(cu).length) await Net.set('rooms/' + code + '/units', cu);
     } catch (e) { return alertBox('수업방을 만들지 못했어요: ' + e.message); }
     localStorage.setItem('brw_teacher_room', code); this.openDash(code);
   },
   // ---------- 대시보드 ----------
   openDash(code) {
-    show('#scrDash'); this.code = code; this.R = 'rooms/' + code + '/'; this.tab = this.tab || 'students';
+    show('#scrDash'); this.code = code; this.R = 'rooms/' + code + '/'; RoomLife.enter(code); this.tab = this.tab || 'students';
     this.d = { meta: {}, pub: {}, priv: {}, stats: {}, cls: {}, raids: {}, customQ: {}, disabled: {}, units: {}, wallet: {}, custom: {}, customOk: {}, customBuy: {}, assist: {} };
-    for (const k of ['meta', 'pub', 'priv', 'stats', 'raids', 'customQ', 'disabled', 'units']) Net.on(this.R + k, v => { v = v || {}; if (k === 'pub') for (const u of Object.keys(v)) if (!v[u] || !v[u].name) delete v[u]; this.d[k] = v; if (k === 'units') this.customUnits = v || {}; this.renderDash(k); });
+    for (const k of ['meta', 'pub', 'priv', 'stats', 'raids', 'customQ', 'disabled', 'units']) Net.on(this.R + k, v => { if (k === 'meta' && !v && this.d.meta && this.d.meta.teacher) return RoomLife.closed(); v = v || {}; if (k === 'pub') for (const u of Object.keys(v)) if (!v[u] || !v[u].name) delete v[u]; this.d[k] = v; if (k === 'units') this.customUnits = v || {}; this.renderDash(k); });
     Net.on(this.R + 'class', v => { this.d.cls = v || {}; this.renderDash('class'); });
     for (const k of ['wallet', 'custom', 'customOk', 'customBuy', 'assist']) Net.on(this.R + k, v => { this.d[k] = v || {}; if (k === 'custom') for (const [id, c] of Object.entries(this.d.custom)) registerCustom(id, c); this.renderDash(k); });
     $('#dCode').textContent = code;
@@ -4930,11 +4967,12 @@ const Join = {
   await Net.init();
   if (Net.mode === 'firebase') { badge.textContent = '🟢 온라인 멀티플레이 모드'; badge.classList.add('ok'); }
   else badge.textContent = Net.initError ? '⚠️ Firebase 연결 실패 → 로컬 테스트 모드 (같은 브라우저 탭끼리만 연결)' : '🧪 로컬 테스트 모드 · Firebase 설정 전 (같은 브라우저 탭끼리만 연결돼요)';
+  RoomLife.init();
   $('#btnTeacher').onclick = () => { SFX.init(); Teacher.login(); };
   $('#btnStudent').onclick = () => { SFX.init(); Join.open(); };
   const q = new URLSearchParams(location.search).get('room'); if (q) Join.open(q.toUpperCase());
 })();
-window.__brw = { Net, Game, QB, World, Raid, Quiz, Teacher, Panels, Ruby, Items, Ev, Creator, TestMode, CH, ECON, Input, SFX, BGM };
+window.__brw = { RoomLife, Net, Game, QB, World, Raid, Quiz, Teacher, Panels, Ruby, Items, Ev, Creator, TestMode, CH, ECON, Input, SFX, BGM };
 
 </script>
 </body>
