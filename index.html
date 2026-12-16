@@ -3638,7 +3638,7 @@ const Game = {
   },
   onClass() {
     const s = this.cls.solved || 0; const nx = COOP.find(c => s < c.at) || COOP[COOP.length - 1];
-    $('#coopTxt').textContent = s >= nx.at ? `🎉 우리 반이 지금까지 ${s}문제를 맞혔어요! 모두 정말 잘하고 있어요.` : `우리 반이 함께 ${s}문제를 맞혔어요! ${nx.at}문제가 되면 '${nx.n}' 선물이 와요. (${nx.at - s}문제 남았어요)`; $('#coopBar').style.width = Math.min(100, s / nx.at * 100) + '%';
+    $('#coopTxt').textContent = s >= nx.at ? `🎉 우리 반이 지금까지 ${s}문제를 맞혔어요! 모두 정말 잘하고 있어요.` : `우리 반이 함께 ${s}문제를 맞혔어요! 다음 보상은 '${nx.n}' — ${nx.at - s}문제 남았어요.`; $('#coopBar').style.width = Math.min(100, s / nx.at * 100) + '%';
     const st = (this.cls.proj && this.cls.proj.stage) || 0; if (World.ready && World._pst !== st) { World._pst = st; World.setProject(st); }
   },
   checkRewards() {
