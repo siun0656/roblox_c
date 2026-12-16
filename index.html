@@ -252,6 +252,23 @@ svg.fig .dh{stroke:#ffd23f;stroke-width:2;stroke-dasharray:5 4;}
 .timerBar{height:14px;background:#fff;border:2.5px solid var(--ink);border-radius:7px;overflow:hidden;margin-bottom:10px;}
 .timerBar>i{display:block;height:100%;background:linear-gradient(90deg,#ff4b4b,#ffcc29);}
 /* ---------- 기타 ---------- */
+.spLink{color:#ffd43b;cursor:pointer;text-decoration:underline;font-weight:700}
+#spUI{display:none}
+body.spect #spUI{display:block}
+body.spect #hudTop,body.spect #learnGoal,body.spect #hudLeft,body.spect #hudRight,body.spect #hudBottom,body.spect #jumpBtn,body.spect #homeBtn,body.spect #joy,body.spect #lobbyOv,body.spect #pauseOv,body.spect #cdOv{display:none!important}
+#spTop{position:absolute;top:12px;left:12px;right:12px;z-index:20;display:flex;gap:12px;align-items:center;background:rgba(27,42,74,.85);color:#fff;border-radius:14px;padding:8px 12px;font-size:18px;font-weight:700}
+#spTop #spStat{flex:1}
+#spSide{position:absolute;top:76px;left:12px;bottom:12px;width:230px;z-index:20;background:rgba(27,42,74,.85);border-radius:14px;padding:10px;overflow:auto;color:#fff}
+.spH{font-weight:800;font-size:17px;margin:2px 4px 10px}
+.spItem{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:rgba(255,255,255,.08);border:2px solid transparent;color:#fff;border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;font-size:16px}
+.spItem small{margin-left:auto;opacity:.75;font-size:12px}
+.spItem.on{border-color:#ffd43b;background:rgba(255,212,59,.18)}
+#spCap{position:absolute;left:260px;right:12px;bottom:14px;z-index:20;text-align:center;color:#fff;font-size:20px;font-weight:700;text-shadow:0 2px 4px #000a}
+#spCap .btn{margin-left:10px;vertical-align:middle}
+#lobbyOv{position:absolute;inset:0;z-index:44;background:rgba(27,42,74,.55);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:#fff;}
+#cdOv{position:absolute;inset:0;z-index:46;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+#cdNum{font-family:"Black Han Sans",sans-serif;font-size:180px;color:#ffd43b;-webkit-text-stroke:6px #1b2a4a;text-shadow:0 10px 0 #1b2a4a;animation:cdPop .9s ease-out both;}
+@keyframes cdPop{from{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}to{transform:scale(.9);opacity:1}}
 #pauseOv,#endOv{position:absolute;inset:0;z-index:45;background:rgba(40,110,200,.82);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:#fff;}
 #reveal{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(rgba(255,255,255,.35),rgba(10,20,60,.82) 70%);color:#fff;}
 #reveal .rt{font-family:'Black Han Sans';font-size:54px;text-shadow:-3px -3px 0 var(--ink),3px -3px 0 var(--ink),-3px 3px 0 var(--ink),3px 3px 0 var(--ink),0 5px 0 var(--ink);}
@@ -345,11 +362,12 @@ svg.fig .dh{stroke:#ffd23f;stroke-width:2;stroke-dasharray:5 4;}
 <div id="scrDash" class="screen hidden">
   <div class="topbarT">
     <h2 id="dRoomName">수업방</h2>
-    <span>입장 코드</span><span class="codeBig" id="dCode">------</span>
+    <span>입장 코드</span><span class="codeBig" id="dCode">----</span>
     <button class="btn sm" id="btnQR">📱 QR 크게</button>
     <span id="dStatus" class="tag" style="font-size:15px;">대기 중</span>
     <span id="dTimer" style="font-size:18px;"></span>
     <div style="flex:1"></div>
+    <button class="btn sm b" id="btnSpect">📺 관전 화면</button>
     <button class="btn sm g" id="btnStart">▶ 게임 시작</button>
     <button class="btn sm" id="btnPause">⏸ 일시정지</button>
     <button class="btn sm gray" id="btnNotice">📢 공지</button>
@@ -374,7 +392,7 @@ svg.fig .dh{stroke:#ffd23f;stroke-width:2;stroke-dasharray:5 4;}
     <div class="card scroll">
       <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:28px;font-weight:normal;font-family:'Black Han Sans'">🎮 학생 입장</b><button class="btn sm gray" id="btnJoinBack">처음으로</button></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <div class="fld" style="flex:1;min-width:180px"><label>입장 코드 (6자리)</label><input class="inp" id="jCode" maxlength="6" style="text-transform:uppercase;font-size:26px;letter-spacing:6px;text-align:center" autocomplete="off"></div>
+        <div class="fld" style="flex:1;min-width:180px"><label>입장 코드 (숫자 4자리)</label><input class="inp" id="jCode" maxlength="4" inputmode="numeric" pattern="[0-9]*" style="font-size:30px;letter-spacing:10px;text-align:center" autocomplete="off"></div>
         <div class="fld" style="flex:1;min-width:180px"><label>닉네임 (별명도 좋아요)</label><input class="inp" id="jName" maxlength="8" autocomplete="off" placeholder="최대 8글자"></div>
       </div>
       <div class="fld"><label>추천 스타일</label><div class="presetRow" id="avGrid"></div></div>
@@ -426,10 +444,14 @@ svg.fig .dh{stroke:#ffd23f;stroke-width:2;stroke-dasharray:5 4;}
   <button id="jumpBtn">점프</button>
   <button id="homeBtn">🏠<span>내 기지</span></button>
   <div id="toasts"></div>
+  <div id="spUI"><div id="spTop"><button class="btn sm" id="spBack">← 대시보드</button><span id="spStat"></span><button class="btn sm g" id="spOver">🗺️ 전체 보기</button></div>
+    <div id="spSide"><div class="spH">👀 학생 기지 구경</div><div id="spList"></div></div><div id="spCap"></div></div>
 </div>
 <div id="panel" class="hidden"><div id="panelBox"><div id="panelHead"><h3 id="panelTitle"></h3><button class="xBtn" id="panelX">✕</button></div><div id="panelBody" class="scroll"></div></div></div>
 <div id="quiz" class="hidden"><div id="quizBox"><div id="quizHead"><span class="tt" id="qTitle"></span><div class="qsteps" id="qSteps"></div><button class="xBtn" id="qClose">✕</button></div><div id="quizMain"></div></div></div>
 <div id="reveal" class="hidden"></div>
+<div id="lobbyOv" class="hidden"><div class="bigT">🎮 곧 시작해요!</div><div style="font-size:24px;margin-top:10px">선생님이 게임을 시작할 때까지 내 기지 앞에서 기다려 주세요</div><div id="lobbyCnt" style="font-size:20px;margin-top:18px;opacity:.9"></div></div>
+<div id="cdOv" class="hidden"><div id="cdNum">3</div></div>
 <div id="pauseOv" class="hidden"><div class="bigT">⏸ 잠깐 멈춤</div><div style="font-size:24px;margin-top:10px">선생님 말씀을 들어 주세요</div></div>
 <div id="endOv" class="hidden"></div>
 <div id="genModal" class="overlay hidden"><div class="card modalBox scroll" id="genBox"></div></div>
@@ -542,7 +564,7 @@ const LocalNet = {
 
 // ==== roomlife.js ====
 // ===================== 수업방 수명 관리 (1시간 동안 움직임이 없으면 방 정리) =====================
-// 여러 선생님이 각자 기기에서 만든 방은 서로 다른 6자리 코드로 따로 저장돼요.
+// 여러 선생님이 각자 기기에서 만든 방은 서로 다른 4자리 숫자 코드로 따로 저장돼요.
 // roomIdx/<코드> = 마지막 활동 시각. 누군가 화면을 만지거나 움직이면 몇 분마다 갱신돼요.
 // 앱을 연 기기들이 5분마다 목록을 살펴서, 1시간 넘게 활동이 없던 방을 통째로 지워요.
 const ROOM_IDLE_MS = 60 * 60 * 1000;
@@ -2359,7 +2381,7 @@ function buildChar(t, v) {
     case 'cloud': [[0, 1, 0, .55], [.45, .9, 0, .4], [-.45, .9, 0, .4], [.2, 1.3, 0, .38], [-.2, 1.25, .1, .36]].forEach(a => P(body, 'sph', col, [a[0], a[1], a[2]], a[3])); P(body, 'sph', 0x6d597a, [0, .95, .5], [.3, .26, .1]); ey = 1.0; ez = .62; es = .1; [[.25, .4], [-.25, .4]].forEach(p => P(body, 'cyl', 0x6d597a, [p[0], p[1], 0], [.07, .4, .07])); break;
     case 'seahorse': P(body, 'cap', col, [0, .9, 0], [.6, .9, .55], [.2, 0, 0]); P(body, 'sph', col, [0, 1.55, .15], [.4, .38, .45]); P(body, 'cyl', col, [0, 1.5, .55], [.1, .4, .1], [Math.PI / 2, 0, 0]); P(body, 'tor', col, [0, .25, -.2], [.25, .25, .3], [0, Math.PI / 2, 0]); ey = 1.62; ez = .4; es = .12; break;
   }
-  if (m.b !== 'snowman' && m.b !== 'cloud') eyes(body, ey, ez, es * 1.1 + .02, es);
+  if (m.b !== 'snowman' && m.b !== 'cloud' && !m.noeye) eyes(body, ey, ez, es * 1.1 + .02, es);
   const A = new Set(m.acc || []);
   const top = { blob: 1.45, bean: 1.75, box: 1.4, potato: 1.3, banana: 1.85, broc: 1.65, octo: 1.8, fish: 1.5, cactus: 1.8, melon: 1.55, pine: 2.0, eggplant: 1.85, cone: 1.9, burger: 1.75, turtle: 1.0, squid: 1.85, brain: 1.45, egg: 1.65, snowman: 1.6, cloud: 1.6, jelly: 1.6, snail: 1.35, seahorse: 1.95 }[m.b] || 1.5;
   if (A.has('belly')) P(body, 'sph', c2, [0, .65, .32], [.48, .5, .4]);
@@ -3226,6 +3248,7 @@ const Game = {
     for (const r of REGIONS) World.setRegionUnlocked(r.id, !!this.priv.reg[r.id]);
     this.last = performance.now(); this.loop = this.loop.bind(this); requestAnimationFrame(this.loop);
     setInterval(() => this.slowTick(), 500);
+    this.onStatus(null);
     if (this.priv.carry) toast('🏃 훔친 캐릭터를 들고 있어요! 내 기지로 가져가세요.', 'epic');
     this.updateHUD();
   },
@@ -3249,12 +3272,17 @@ const Game = {
     Net.on(R + 'customBuy', v => { this.customBuys = v || {}; });
     Net.on(R + 'assist/' + this.uid, v => { this.assist = !!v; });
   },
+  goFront() { const pub = this.myPub || this.players[this.uid]; if (!pub || pub.slot === undefined || !World.ready || this.priv.carry) return; const tr = World.baseTransform(pub.slot); const f = World.toWorld(tr, 0, 0, 10); Object.assign(this.p, { x: f.x, z: f.z, y: 0, vy: 0, floor: 0 }); World.camYaw = Math.atan2(f.x - tr.pos.x, f.z - tr.pos.z); },
+  lobbyCount() { const n = Object.values(this.players || {}).filter(p => p.on !== false).length; const el = $('#lobbyCnt'); if (el) el.textContent = `지금 입장한 친구 ${n}명`; },
+  countdown() { const ov = $('#cdOv'), num = $('#cdNum'); const seq = ['3', '2', '1', '시작!']; let i = 0; ov.classList.remove('hidden'); const step = () => { if (i >= seq.length) { ov.classList.add('hidden'); toast('🎮 게임 시작! 문제를 풀어 캐릭터를 모아 보세요!', 'good'); return; } num.textContent = seq[i]; num.style.fontSize = i === 3 ? '130px' : ''; num.style.animation = 'none'; void num.offsetWidth; num.style.animation = ''; try { SFX.play(i === 3 ? 'alarm' : 'click'); } catch (e) { } i++; setTimeout(step, 900); }; step(); },
   rebuildQB() { if (this.meta) { setEcon(this.meta); QB.build(this.meta, this.cust, this.dis, this.customUnits); } },
   onStatus(prev) {
     const st = this.meta.status;
-    $('#pauseOv').classList.toggle('hidden', st !== 'paused');
+    $('#pauseOv').classList.toggle('hidden', st !== 'paused'); $('#lobbyOv').classList.toggle('hidden', st !== 'lobby');
+    if (st === 'lobby') { this.goFront(); this.lobbyCount(); }
+    if (prev && prev !== st && st === 'play' && (prev === 'lobby' || prev === 'ended')) { this.goFront(); this.countdown(); }
     if (st === 'ended') this.showEnd();
-    if (prev && prev !== st && st === 'play') toast('🎮 게임 시작! 문제를 풀어 캐릭터를 모아 보세요!', 'good');
+    if (prev && prev !== st && st === 'play' && prev === 'paused') toast('▶ 게임을 다시 시작해요!', 'good');
   },
   onCtrl(c) {
     if (c.notice && c.notice.at !== this._lastNotice) { this._lastNotice = c.notice.at; if (Net.now() - c.notice.at < 60000) { const n = document.createElement('div'); n.className = 'noticeBar'; n.textContent = '📢 ' + c.notice.t; $('#scrGame').appendChild(n); SFX.play('notice'); setTimeout(() => n.remove(), 9000); } }
@@ -3270,7 +3298,7 @@ const Game = {
   // ---------- 메인 루프 ----------
   loop(t) {
     const dt = Math.min(.05, (t - this.last) / 1000); this.last = t; World.t += dt;
-    const paused = this.meta && this.meta.status === 'paused';
+    const paused = this.meta && (this.meta.status === 'paused' || this.meta.status === 'lobby');
     if (!paused && !Quiz.open && $('#panel').classList.contains('hidden')) this.movePlayer(dt);
     this.updateOthers(dt); this.updateConveyor(dt); this.updateBases(dt); this.updateWalkers(dt); this.updateEvents(dt);
     this.checkPads(); this.findInteract();
@@ -3355,6 +3383,7 @@ const Game = {
     }
     for (const uid of Object.keys(World.bases)) if (!this.players[uid]) World.removeBase(uid);
     this.myPub = this.players[this.uid] || this.myPub;
+    if (this.meta && this.meta.status === 'lobby' && !this.spect) this.lobbyCount();
     this.updateHUD();
   },
   updateBases(dt) {
@@ -3614,6 +3643,7 @@ const Game = {
     if (i2) { if (b2.textContent !== i2.txt) b2.textContent = i2.txt; b2.classList.remove('hidden'); } else b2.classList.add('hidden');
   },
   doInteract(which) {
+    if (this.spect) return; if (this.meta && this.meta.status === 'lobby') return toast('선생님이 게임을 시작하면 할 수 있어요!');
     const it = which === 2 ? this.inter2 : this.inter; if (!it || Quiz.open) return; SFX.init(); SFX.play('click');
     switch (it.k) {
       case 'buy': this.buySpawn(it.o); break;
@@ -3701,7 +3731,7 @@ const Game = {
     $('#panelX').onclick = () => Panels.close();
   },
   updateHUD() {
-    if (!this.priv) return; $('#hCoins').textContent = fmt(this.priv.coins); $('#hIps').textContent = '+' + fmt(this.totalIps()) + '/초';
+    if (!this.priv || this.spect) return; $('#hCoins').textContent = fmt(this.priv.coins); $('#hIps').textContent = '+' + fmt(this.totalIps()) + '/초';
     $('#hEnergy').style.width = this.energy + '%'; $('#hEnergyT').textContent = 'x' + this.energyMult().toFixed(1); const si = this.slotInfo(); $('#hSlots').textContent = `${si.used}/${si.cap}`; $('#hSlotsS').textContent = si.free ? `빈자리 ${si.free}` : (si.nextCost ? `${si.nextN}번째 자리 💎${si.nextCost}` : '가득'); $('#hRuby').textContent = Ruby.v.r || 0; $('#hSlotPill').classList.toggle('full', !si.free); $('#hStreak').textContent = this.stats.streak || 0; $('#hLv').textContent = levelOf(this.priv.xp || 0); const im = (this.myPub && this.myPub.immune || 0) - Net.now(); const sc = $('#shieldCard'); if (im > 0) { sc.classList.remove('hidden'); sc.innerHTML = `<h4>🛡️ 기지 보호막</h4><div class="mini">약탈 면역 ${Math.ceil(im / 1000)}초 남음</div>`; } else sc.classList.add('hidden'); this.learnBanner();
     const st = this.stats; $('#hLearn').textContent = `${st.uq || 0}문제`; $('#hAcc').textContent = st.s ? `정답률 ${Math.round(st.f / st.s * 100)}%` : '';
     if (this.meta) { $('#hRoom').textContent = this.meta.name; if (this.meta.endsAt && this.meta.status !== 'lobby') { const left = Math.max(0, this.meta.endsAt - Net.now()); $('#hTime').textContent = ' · ⏱ ' + Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0'); } else $('#hTime').textContent = this.meta.status === 'lobby' ? ' · 시작 대기 중' : ''; }
@@ -3773,7 +3803,7 @@ const Input = {
     cv.addEventListener('pointerdown', e => { ptr[e.pointerId] = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); SFX.init(); });
     cv.addEventListener('pointermove', e => { const p = ptr[e.pointerId]; if (!p) return; const ids = Object.keys(ptr); if (ids.length === 2) { const [a, b] = ids.map(i => ptr[i]); const d0 = Math.hypot(a.x - b.x, a.y - b.y); p.x = e.clientX; p.y = e.clientY; const d1 = Math.hypot(ptr[ids[0]].x - ptr[ids[1]].x, ptr[ids[0]].y - ptr[ids[1]].y); World.camDist = clamp(World.camDist * d0 / d1, 7, 26); return; } World.camYaw -= (e.clientX - p.x) * .006; World.camPitch = clamp(World.camPitch + (e.clientY - p.y) * .004, .15, 1.2); p.x = e.clientX; p.y = e.clientY; });
     const pend = e => { delete ptr[e.pointerId]; }; cv.addEventListener('pointerup', pend); cv.addEventListener('pointercancel', pend);
-    cv.addEventListener('wheel', e => { World.camDist = clamp(World.camDist + e.deltaY * .01, 7, 26); }, { passive: true });
+    cv.addEventListener('wheel', e => { World.camDist = clamp(World.camDist + e.deltaY * (Game.spect ? .05 : .01), 7, Game.spect ? 150 : 26); }, { passive: true });
   },
   vec() { let x = this.jx, y = this.jy; const K = this.keys; if (K.KeyW || K.ArrowUp) y += 1; if (K.KeyS || K.ArrowDown) y -= 1; if (K.KeyA || K.ArrowLeft) x -= 1; if (K.KeyD || K.ArrowRight) x += 1; return { x: clamp(x, -1, 1), y: clamp(y, -1, 1) }; }
 };
@@ -4520,7 +4550,7 @@ const Teacher = {
     const s = this.sel; const name = $('#sName').value.trim() || `${s.g}학년 ${s.s}학기 브레인롯 수업`;
     if (!s.units.length) return alertBox('단원을 하나 이상 선택해 주세요.');
     const hasQ = s.units.some(u => BUILTIN_TEXT[u] || BUILTIN_MATH[u]); if (!hasQ && !await askYes('선택한 단원에 기본 문항이 없어요. 문제 은행에서 직접 문항을 추가해야 해요. 계속할까요?')) return;
-    let code; for (let i = 0; i < 10; i++) { code = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); if (!(await Net.get('rooms/' + code + '/meta'))) break; }
+    let code; for (let i = 0; i < 30; i++) { code = String(1000 + Math.floor(Math.random() * 9000)); if (!(await Net.get('rooms/' + code + '/meta'))) break; }
     const meta = { name, teacher: Net.uid, g: s.g, s: s.s, subs: s.subs, units: s.units, offTopics: s.off, diff: s.diff, mode: s.mode, time: s.time, econ: s.econ, cap: s.cap, raid: s.raid, status: 'lobby', createdAt: TS, seed: Math.floor(Math.random() * 1e9), prices: s.adv.prices, reqQ: s.adv.reqQ, evMin: s.adv.evMin, evGoal: s.adv.evGoal, evAuto: s.adv.evAuto, houseK: s.adv.houseK };
     try {
       await Net.set('rooms/' + code + '/meta', meta); await Net.set('roomIdx/' + code, TS);
@@ -4536,7 +4566,7 @@ const Teacher = {
     Net.on(this.R + 'class', v => { this.d.cls = v || {}; this.renderDash('class'); });
     for (const k of ['wallet', 'custom', 'customOk', 'customBuy', 'assist']) Net.on(this.R + k, v => { this.d[k] = v || {}; if (k === 'custom') for (const [id, c] of Object.entries(this.d.custom)) registerCustom(id, c); this.renderDash(k); });
     $('#dCode').textContent = code;
-    $('#btnQR').onclick = () => this.showQR();
+    $('#btnQR').onclick = () => this.showQR(); $('#btnSpect').onclick = () => Spect.open();
     $('#btnStart').onclick = () => { const m = this.d.meta; if (m.status === 'lobby' || m.status === 'ended') Net.update(this.R + 'meta', { status: 'play', startedAt: TS, endsAt: Net.now() + (m.time || 40) * 60000 }); else if (m.status === 'paused') this.resume(); };
     $('#btnPause').onclick = () => { const m = this.d.meta; if (m.status === 'play') Net.update(this.R + 'meta', { status: 'paused', pausedAt: Net.now() }); else if (m.status === 'paused') this.resume(); };
     $('#btnNotice').onclick = async () => { const t = await askText('📢 전체 공지', '학생 화면에 크게 띄울 공지를 입력하세요'); if (t) Net.set(this.R + 'ctrl/notice', { t, at: Net.now() }); };
@@ -4575,11 +4605,11 @@ const Teacher = {
       let h = `<table class="dt"><tr><th>상태</th><th>닉네임</th><th>📚 서로 다른 문제</th><th>푼 횟수</th><th>처음 정답률</th><th>최종 정답률</th><th>과목별(맞힘)</th><th>기본</th><th>응용</th><th>사고력</th><th>재도전 성공</th><th>어려워하는 개념</th><th>💎 루비</th><th>⚔️ 약탈/방어</th><th>🎉 이벤트</th><th>🎮 게임 성장</th><th></th></tr>`;
       for (const [u, p] of rows) { const s = d.stats[u] || { lv: {} }; const pv = d.priv[u] || {}; const acc = s.s ? s.f / s.s : 0; const lv = k => { const x = (s.lv || {})[k] || { s: 0, c: 0 }; return `${x.c}/${x.s}`; };
         const weak = this.weakTopics(s).map(t => `<span class="tag" title="${esc((unitById(t.u, this.customUnits) || {}).name || '')}">${esc(t.n)} ${Math.round(t.acc * 100)}%</span>`).join('') || '<span style="color:var(--sub)">-</span>';
-        h += `<tr><td><span class="dot ${p.on ? 'on' : ''}"></span></td><td>${esc(p.name)}</td><td><b>${s.uq || 0}</b></td><td>${s.s || 0}</td><td><div style="display:flex;align-items:center;gap:6px"><div class="bar" style="width:70px"><i style="width:${acc * 100}%"></i></div>${s.s ? Math.round(acc * 100) + '%' : '-'}</div></td><td>${s.s ? Math.round((s.c || 0) / s.s * 100) + '%' : '-'}</td><td>${Object.entries(s.sub || {}).map(([k, v]) => `<span class="tag">${SUBJ[k] || k} ${v.c}</span>`).join('') || '-'}</td><td>${lv(1)}</td><td>${lv(2)}</td><td>${lv(3)}</td><td>${(s.retry || 0) + (s.revOk || 0)}</td><td>${weak}</td><td>${(d.wallet[u] || {}).e || 0} (보유 ${(d.wallet[u] || {}).r || 0})</td><td>${s.raidA || 0} / ${s.raidD || 0}</td><td>${s.evN || 0}</td><td>${Object.keys(p.chars || {}).length}마리 · 기지 Lv.${p.bl || 1} · 🪙${fmt(pv.coins || 0)}</td><td style="white-space:nowrap"><button class="btn sm ${(d.assist || {})[u] ? 'y' : 'gray'}" data-assist="${u}" title="이 학생에게만 쉬운 문제를 내요. 학생 화면에는 표시되지 않아요.">${(d.assist || {})[u] ? '🐢 쉬운 문제 ON' : '🐢 쉬운 문제'}</button> <button class="btn sm b" data-det="${u}">상세</button> <button class="btn sm gray" data-kick="${u}">퇴장</button></td></tr>`; }
+        h += `<tr><td><span class="dot ${p.on ? 'on' : ''}"></span></td><td><a class="spLink" data-spec="${u}" title="이 학생의 기지를 관전 화면으로 구경해요">${esc(p.name)} 👀</a></td><td><b>${s.uq || 0}</b></td><td>${s.s || 0}</td><td><div style="display:flex;align-items:center;gap:6px"><div class="bar" style="width:70px"><i style="width:${acc * 100}%"></i></div>${s.s ? Math.round(acc * 100) + '%' : '-'}</div></td><td>${s.s ? Math.round((s.c || 0) / s.s * 100) + '%' : '-'}</td><td>${Object.entries(s.sub || {}).map(([k, v]) => `<span class="tag">${SUBJ[k] || k} ${v.c}</span>`).join('') || '-'}</td><td>${lv(1)}</td><td>${lv(2)}</td><td>${lv(3)}</td><td>${(s.retry || 0) + (s.revOk || 0)}</td><td>${weak}</td><td>${(d.wallet[u] || {}).e || 0} (보유 ${(d.wallet[u] || {}).r || 0})</td><td>${s.raidA || 0} / ${s.raidD || 0}</td><td>${s.evN || 0}</td><td>${Object.keys(p.chars || {}).length}마리 · 기지 Lv.${p.bl || 1} · 🪙${fmt(pv.coins || 0)}</td><td style="white-space:nowrap"><button class="btn sm ${(d.assist || {})[u] ? 'y' : 'gray'}" data-assist="${u}" title="이 학생에게만 쉬운 문제를 내요. 학생 화면에는 표시되지 않아요.">${(d.assist || {})[u] ? '🐢 쉬운 문제 ON' : '🐢 쉬운 문제'}</button> <button class="btn sm b" data-det="${u}">상세</button> <button class="btn sm gray" data-kick="${u}">퇴장</button></td></tr>`; }
       h += '</table>'; if (!rows.length) h += `<div style="padding:30px;text-align:center;color:var(--sub);font-size:18px">아직 입장한 학생이 없어요. 입장 코드 <b style="color:var(--yel)">${this.code}</b> 또는 QR코드를 안내해 주세요.</div>`;
       h += `<div style="color:var(--sub);font-size:13px;margin-top:8px">※ 푼 문제 수만으로 판단하지 말고 처음 정답률·난이도·어려워하는 개념을 함께 보세요. 이 화면의 정보는 학생에게 공개되지 않아요.</div>`;
       P.innerHTML = h;
-      $$('[data-det]').forEach(b => b.onclick = () => this.detail(b.dataset.det));
+      $$('[data-det]').forEach(b => b.onclick = () => this.detail(b.dataset.det)); $$('[data-spec]').forEach(a => a.onclick = () => Spect.open(a.dataset.spec));
       $$('[data-assist]').forEach(b => b.onclick = () => { const u = b.dataset.assist; const on = !(d.assist || {})[u]; Net.set(this.R + 'assist/' + u, on ? true : null); toast(on ? `🐢 ${d.pub[u].name}에게만 쉬운 문제가 나가요 (학생은 몰라요)` : '🐢 쉬운 문제를 껐어요', 'good'); });
       $$('[data-kick]').forEach(b => b.onclick = async () => { const p = d.pub[b.dataset.kick]; if (await askYes(`${p.name} 학생을 퇴장시킬까요? (기지와 기록이 삭제돼요)`)) { const u = b.dataset.kick; Net.update(this.R, { ['pub/' + u]: null, ['pos/' + u]: null }); } });
     }
@@ -4861,6 +4891,73 @@ const TestMode = {
   score(skill) { let n = 0; RAID_LV.forEach(lv => { if (Math.random() < skill - (lv - 1) * .12) n++; }); return n; }
 };
 
+// ==== spectate.js ====
+// ===================== 교사 관전 화면 (게임 진행 상황을 3D로 크게 보기 · 학생 기지 구경) =====================
+const Spect = {
+  on: false, started: false, mode: 'over', target: null, last: 0,
+  open(uid) {
+    if (!Teacher.code) return;
+    show('#scrGame'); document.body.classList.add('spect'); this.on = true;
+    if (!this.started) this.start(Teacher.code);
+    World.resize && World.resize(); this.renderList();
+    if (uid) this.view(uid); else this.overview();
+  },
+  close() { this.on = false; document.body.classList.remove('spect'); show('#scrDash'); Teacher.renderDash('tab'); },
+  start(code) {
+    const G = Game; this.started = true; const meta = Teacher.d.meta || {};
+    Object.assign(G, { spect: true, code, R: 'rooms/' + code + '/', uid: '__spect__', me: null, meta, E: meta.econ || 1, myPub: null, lvl: 1.4, energy: 60,
+      priv: { coins: 0, earned: 0, up: { slots: 5, floors: 1 }, codex: {}, reg: {}, skins: {}, inv: {}, gold: {}, fx: {}, items: {}, deco: [], wrong: {}, quests: [], carry: null },
+      stats: { s: 0, c: 0, f: 0, lv: {}, tp: {}, un: {}, sub: {} },
+      players: {}, pos: {}, claims: {}, cls: {}, raids: {}, locks: {}, cust: {}, dis: {}, customOk: {}, customs: {}, localSpawns: [], walkers: [], pend: {},
+      p: { x: 0, y: 0, z: 0, vy: 0, floor: 0, ry: 0, moving: false } });
+    setEcon(meta);
+    World.init($('#gameCanvas')); World.buildStatic(meta.cap || 24);
+    for (const r of REGIONS) { G.priv.reg[r.id] = 1; World.setRegionUnlocked(r.id, true); }
+    const R = G.R;
+    Net.on(R + 'meta', v => { if (v) { G.meta = v; setEcon(v); } });
+    Net.on(R + 'pub', v => { v = v || {}; for (const u of Object.keys(v)) if (!v[u] || !v[u].name) delete v[u]; G.players = v; G.syncBases(); if (this.on) this.renderList(); });
+    Net.on(R + 'pos', v => { G.pos = v || {}; });
+    Net.on(R + 'claims', v => { G.claims = v || {}; });
+    Net.on(R + 'class', v => { G.cls = v || {}; });
+    Net.on(R + 'locks', v => { G.locks = v || {}; });
+    Net.on(R + 'raids', v => { G.raids = v || {}; });
+    Net.on(R + 'custom', v => { G.customs = v || {}; for (const [id, d] of Object.entries(G.customs)) registerCustom(id, d); });
+    Net.on(R + 'customOk', v => { G.customOk = v || {}; });
+    Input.init();
+    $('#spBack').onclick = () => this.close(); $('#spOver').onclick = () => this.overview();
+    this.last = performance.now(); this.loop = this.loop.bind(this); requestAnimationFrame(this.loop);
+  },
+  overview() { this.mode = 'over'; this.target = null; World.camDist = 110; World.camPitch = 1.0; this.goal = { x: 0, z: 0 }; this.mark(); this.caption('🗺️ 우리 반 광장 전체 보기 · 드래그로 돌리고, 휠로 확대해요'); },
+  view(uid) {
+    const pl = Game.players[uid]; if (!pl || pl.slot === undefined) return;
+    this.mode = 'base'; this.target = uid; const tr = World.baseTransform(pl.slot); const c = World.toWorld(tr, 0, 0, 1.5);
+    this.goal = { x: c.x, z: c.z }; World.camYaw = Math.atan2(c.x - tr.pos.x, c.z - tr.pos.z) || World.camYaw; World.camDist = 26; World.camPitch = .55;
+    this.mark(); const n = Object.keys(pl.chars || {}).length; this.caption(`🏠 ${esc(pl.name)}의 기지 · 기지 Lv.${pl.bl || 1} · 캐릭터 ${n}마리 ${pl.on === false ? '· 💤 자리 비움' : ''} <button class="btn sm" id="spFollow">🏃 ${esc(pl.name)} 따라가기</button>`);
+    const f = $('#spFollow'); if (f) f.onclick = () => this.follow(uid);
+  },
+  follow(uid) { const pl = Game.players[uid]; if (!pl) return; this.mode = 'follow'; this.target = uid; World.camDist = 16; World.camPitch = .45; this.mark(); this.caption(`🏃 ${esc(pl.name)} 따라가는 중 <button class="btn sm" id="spBase">🏠 기지 보기</button>`); const b = $('#spBase'); if (b) b.onclick = () => this.view(uid); },
+  caption(h) { $('#spCap').innerHTML = h; },
+  mark() { $$('#spList [data-sp]').forEach(b => b.classList.toggle('on', b.dataset.sp === this.target)); },
+  renderList() {
+    const rows = Object.entries(Game.players).sort((a, b) => (a[1].name || '').localeCompare(b[1].name || ''));
+    $('#spList').innerHTML = rows.length ? rows.map(([u, p]) => `<button class="spItem" data-sp="${u}"><span class="dot ${p.on !== false ? 'on' : ''}"></span><b>${esc(p.name)}</b><small>Lv.${p.bl || 1} · ${Object.keys(p.chars || {}).length}마리</small></button>`).join('') : '<div style="padding:14px;color:#c9d6ee">아직 입장한 학생이 없어요</div>';
+    $$('#spList [data-sp]').forEach(b => b.onclick = () => this.view(b.dataset.sp)); this.mark();
+  },
+  loop(t) {
+    requestAnimationFrame(this.loop); const dt = Math.min(.05, (t - this.last) / 1000); this.last = t; if (!this.on) return;
+    const G = Game; World.t += dt; const p = G.p;
+    const iv = Input.vec(); if (Math.hypot(iv.x, iv.y) > .05) { if (this.mode !== 'free') { this.mode = 'free'; this.target = null; this.mark(); this.caption('🎮 자유 이동 중 · WASD/방향키로 움직이고, 학생 이름을 누르면 기지로 가요'); } const yaw = World.camYaw; const sp = 28 * dt; p.x += (-Math.sin(yaw) * iv.y + Math.cos(yaw) * iv.x) * sp; p.z += (-Math.cos(yaw) * iv.y - Math.sin(yaw) * iv.x) * sp; }
+    else if (this.mode === 'follow') { const ps = G.pos[this.target]; if (ps) { p.x += (ps.x - p.x) * Math.min(1, dt * 4); p.z += (ps.z - p.z) * Math.min(1, dt * 4); p.y += (ps.y - p.y) * Math.min(1, dt * 4); } }
+    else if (this.goal) { p.x += (this.goal.x - p.x) * Math.min(1, dt * 3); p.z += (this.goal.z - p.z) * Math.min(1, dt * 3); p.y += (0 - p.y) * Math.min(1, dt * 3); }
+    if (this.mode === 'over') World.camYaw += dt * .05;
+    G.updateOthers(dt); G.updateConveyor(dt); G.updateBases(dt); G.updateWalkers(dt);
+    World.stepParts(dt); if (World.carpetTex) World.carpetTex.offset.x -= dt * WALK_SPD / ((CARPET_X * 2 + 4) / 10);
+    if (World.fuseCore) { World.fuseCore.rotation.y += dt * 2; World.fuseCore.position.y = 2.4 + Math.sin(World.t * 2) * .2; }
+    G.updateCamera(dt); World.render();
+    if (t - (this._st || 0) > 1000) { this._st = t; const m = G.meta || {}; const st = { lobby: '⏳ 대기 중', play: '▶ 진행 중', paused: '⏸ 일시정지', ended: '🏁 종료' }[m.status] || ''; let tm = ''; if (m.endsAt && m.status === 'play') { const left = Math.max(0, m.endsAt - Net.now()); tm = ' · ⏱ ' + Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0'); } $('#spStat').textContent = `${m.name || ''} · 코드 ${G.code} · ${st}${tm} · 반 전체 정답 ${(G.cls && G.cls.solved) || 0}개`; }
+  }
+};
+
 // ==== main.js ====
 // ===================== 화면 전환 · 공통 UI · 시작 =====================
 function show(id) { $$('.screen').forEach(s => s.classList.add('hidden')); $(id).classList.remove('hidden'); if (id === '#scrTitle' && Title3D.stopped && Title3D.loop) { Title3D.stopped = false; Title3D.loop(); } }
@@ -4940,8 +5037,8 @@ const Join = {
     } catch (e) { console.warn(e); }
   },
   async join() {
-    const msg = $('#joinMsg'); msg.textContent = ''; const code = $('#jCode').value.trim().toUpperCase(); let name = $('#jName').value.trim().replace(/[<>]/g, '');
-    if (code.length !== 6) return msg.textContent = '입장 코드 6자리를 입력하세요.'; if (!name) return msg.textContent = '닉네임을 입력하세요.';
+    const msg = $('#joinMsg'); msg.textContent = ''; const code = $('#jCode').value.replace(/\D/g, '').slice(0, 4); let name = $('#jName').value.trim().replace(/[<>]/g, '');
+    if (!/^\d{4}$/.test(code)) return msg.textContent = '입장 코드 숫자 4자리를 입력하세요.'; if (!name) return msg.textContent = '닉네임을 입력하세요.';
     $('#btnJoin').disabled = true; try {
       const R = 'rooms/' + code + '/'; const meta = await Net.get(R + 'meta');
       if (!meta) throw new Error('수업방을 찾을 수 없어요. 코드를 확인해 주세요.'); if (meta.status === 'ended') throw new Error('이미 끝난 수업이에요.');
@@ -4972,7 +5069,7 @@ const Join = {
   $('#btnStudent').onclick = () => { SFX.init(); Join.open(); };
   const q = new URLSearchParams(location.search).get('room'); if (q) Join.open(q.toUpperCase());
 })();
-window.__brw = { RoomLife, Net, Game, QB, World, Raid, Quiz, Teacher, Panels, Ruby, Items, Ev, Creator, TestMode, CH, ECON, Input, SFX, BGM };
+window.__brw = { THREE, Spect, RoomLife, Net, Game, QB, World, Raid, Quiz, Teacher, Panels, Ruby, Items, Ev, Creator, TestMode, CH, ECON, Input, SFX, BGM };
 
 </script>
 </body>
